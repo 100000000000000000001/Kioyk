@@ -1,0 +1,43 @@
+# Makefile for KiokuYomiTweak.dylib
+# Compiles the tweak dylib for iOS (arm64)
+
+TARGET := KiokuYomiTweak.dylib
+SOURCE := Tweak.m
+
+# iOS SDK path (set by Xcode or xcrun)
+IOS_SDK := $(shell xcrun --sdk iphoneos --show-sdk-path 2>/dev/null || echo "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk")
+
+# Compiler flags
+CC := clang
+ARCHS := arm64
+MIN_VERSION := 15.0
+FRAMEWORKS := -framework Foundation -framework Security -framework StoreKit -framework UIKit
+
+CFLAGS := -dynamiclib \
+    -arch $(ARCHS) \
+    -isysroot $(IOS_SDK) \
+    -miphoneos-version-min=$(MIN_VERSION) \
+    -fobjc-arc \
+    -Wall \
+    -O2 \
+    $(FRAMEWORKS)
+
+LDFLAGS := -dynamiclib \
+    -arch $(ARCHS) \
+    -isysroot $(IOS_SDK) \
+    -miphoneos-version-min=$(MIN_VERSION) \
+    $(FRAMEWORKS)
+
+.PHONY: all clean
+
+all: $(TARGET)
+
+$(TARGET): $(SOURCE)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $<
+	@echo "✓ Built $(TARGET)"
+	@echo "  Architecture: $(ARCHS)"
+	@echo "  Min iOS: $(MIN_VERSION)"
+	@echo "  SDK: $(IOS_SDK)"
+
+clean:
+	rm -f $(TARGET)

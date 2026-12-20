@@ -1,0 +1,53 @@
+name: Build Tweak Dylib
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_15.2.app/Contents/Developer || true
+          xcodebuild -version
+
+      - name: Build dylib
+        run: |
+          make clean || true
+          make
+          echo "=== Build complete ==="
+          file KiokuYomiTweak.dylib
+          ls -la KiokuYomiTweak.dylib
+
+      - name: Upload dylib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KiokuYomiTweak-dylib
+          path: KiokuYomiTweak.dylib
+          retention-days: 30
+
+      - name: Print instructions
+        run: |
+          echo ""
+          echo "=========================================="
+          echo "✓ Dylib built successfully!"
+          echo "=========================================="
+          echo ""
+          echo "Download the artifact from this workflow run."
+          echo "Then inject it into your IPA:"
+          echo ""
+          echo "  python3 scripts/inject_dylib.py \\"
+          echo "    --ipa KiokuYomi.ipa \\"
+          echo "    --dylib KiokuYomiTweak.dylib \\"
+          echo "    --output KiokuYomi-cracked.ipa"
+          echo ""
+          echo "Re-sign and install on your device."
